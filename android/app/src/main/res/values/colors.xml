@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native launch colors mirror NutriAI's living-signal identity. -->
+    <color name="nutriai_background">#F4F6F1</color>
+    <color name="nutriai_forest">#102B30</color>
+    <color name="nutriai_launcher_background">#102B30</color>
+</resources>

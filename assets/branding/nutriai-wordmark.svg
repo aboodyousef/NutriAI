@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 96" fill="none">
+  <g transform="translate(0 0)">
+    <path d="M47 60C28.8 60 17.3 47.5 18.2 28.1c17.4 1 29.2 10.5 33.1 27.3L47 60Z"
+          fill="#17665C"/>
+    <path d="M47 60c-.1-19.5 12.5-31.9 31.1-35.6C79.1 43.8 67.8 58 47 60Z"
+          fill="#31846C"/>
+    <path d="M48 57c-6.2-8.4-13.4-16.1-21.8-21.4M49 57c6.3-8.4 13.5-15.9 22-21.3M48 54v18"
+          stroke="#FFFEFC" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M24 67.5c5 9.5 13.8 15 24 15s19-5.5 24-15"
+          stroke="#17665C" stroke-width="5" stroke-linecap="round"/>
+    <path d="M77 12v10M72 17h10" stroke="#D9F477" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+  <text x="111" y="64" fill="#172B2C" font-family="Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-2.8">Nutri</text>
+  <text x="246" y="64" fill="#17665C" font-family="Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="-2.8">AI</text>
+</svg>

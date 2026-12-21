@@ -1,0 +1,204 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each authenticated user owns exactly one profile document keyed by uid.
+    // Preference fields live on this same document.
+    match /users/{userId} {
+      allow get: if isProfileOwner(userId) && resource.data.uid == userId;
+      allow list: if isProfileOwner(userId);
+
+      allow create: if isProfileOwner(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.keys().hasAll([
+          'uid', 'email', 'displayName', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly(profileKeys())
+        && validProfileIdentity(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && validProfilePreferences(request.resource.data);
+
+      allow update: if isProfileOwner(userId)
+        && resource.data.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.keys().hasOnly(profileKeys())
+        && validProfileIdentity(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validProfilePreferences(request.resource.data);
+
+      allow delete: if false;
+
+      // Meals are private to the authenticated owner.
+      match /meals/{mealId} {
+        allow get: if isProfileOwner(userId) && resource.data.userId == userId;
+        allow list: if isProfileOwner(userId);
+
+        allow create: if isProfileOwner(userId)
+          && request.resource.data.userId == userId
+          && request.resource.data.keys().hasAll([
+            'userId', 'foodName', 'mealType', 'consumedAt', 'createdAt',
+            'analysisStatus', 'status'
+          ])
+          && request.resource.data.keys().hasOnly(mealKeys())
+          && request.resource.data.foodName is string
+          && validMealPeriod(request.resource.data.mealType)
+          && validMealStatus(request.resource.data.analysisStatus)
+          && validMealStatus(request.resource.data.status)
+          && request.resource.data.consumedAt is timestamp
+          && request.resource.data.createdAt == request.time
+          && validMealFields(request.resource.data);
+
+        allow update: if isProfileOwner(userId)
+          && resource.data.userId == userId
+          && request.resource.data.userId == userId
+          && request.resource.data.keys().hasAll([
+            'userId', 'foodName', 'mealType', 'consumedAt', 'createdAt',
+            'analysisStatus', 'status'
+          ])
+          && request.resource.data.keys().hasOnly(mealKeys())
+          && request.resource.data.foodName is string
+          && validMealPeriod(request.resource.data.mealType)
+          && validMealStatus(request.resource.data.analysisStatus)
+          && validMealStatus(request.resource.data.status)
+          && request.resource.data.consumedAt is timestamp
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validMealFields(request.resource.data)
+          // A confirmed meal can be updated, but it cannot be downgraded to an
+          // unconfirmed AI result by a later write.
+          && (!isConfirmedMeal(resource.data)
+            || isConfirmedMeal(request.resource.data));
+
+        allow delete: if isProfileOwner(userId) && resource.data.userId == userId;
+      }
+    }
+  }
+
+  function isProfileOwner(userId) {
+    return request.auth != null && request.auth.uid == userId;
+  }
+
+  function profileKeys() {
+    return [
+      'uid', 'email', 'displayName', 'createdAt', 'age', 'dietaryPattern',
+      'dietaryGoal', 'allergens', 'activityLevel', 'dailyNutritionTargets',
+      'languageCode', 'notificationsEnabled'
+    ];
+  }
+
+  function mealKeys() {
+    return [
+      'userId', 'foodName', 'imageUrl', 'imageStoragePath', 'imageSource',
+      'servingDescription', 'servingSize', 'servingUnit', 'servingGrams',
+      'calories', 'protein', 'carbohydrates', 'fat', 'proteinGrams',
+      'carbohydrateGrams', 'fatGrams', 'mealType', 'consumedAt', 'createdAt',
+      'analysisStatus', 'status', 'detectedFoods', 'ingredients', 'foodItems',
+      'aiProvider', 'aiModel', 'aiPromptVersion', 'aiConfidence',
+      'aiRecognizedAt', 'confirmedAt', 'confirmedByUser', 'nutritionSource'
+    ];
+  }
+
+  function validProfileIdentity(data) {
+    return data.uid is string
+      && data.email is string
+      && data.displayName is string;
+  }
+
+  function validProfilePreferences(data) {
+    return (!('age' in data) || data.age == null || (data.age is int && data.age > 0))
+      && (!('dietaryPattern' in data) || data.dietaryPattern == null || validDietaryPattern(data.dietaryPattern))
+      && (!('dietaryGoal' in data) || data.dietaryGoal == null || validNutritionFocus(data.dietaryGoal))
+      && (!('allergens' in data) || data.allergens is list)
+      && (!('activityLevel' in data) || data.activityLevel == null || validActivityLevel(data.activityLevel))
+      && (!('dailyNutritionTargets' in data) || data.dailyNutritionTargets == null || data.dailyNutritionTargets is map)
+      && (!('languageCode' in data) || data.languageCode == null || data.languageCode is string)
+      && (!('notificationsEnabled' in data) || data.notificationsEnabled is bool);
+  }
+
+  function validDietaryPattern(value) {
+    return value == 'vegetarian' || value == 'vegan' || value == 'pescatarian'
+      || value == 'omnivore' || value == 'other' || value == 'notSpecified';
+  }
+
+  function validNutritionFocus(value) {
+    return value == 'balanced' || value == 'proteinAware'
+      || value == 'generalWellness' || value == 'other'
+      || value == 'notSpecified';
+  }
+
+  function validActivityLevel(value) {
+    return value == 'sedentary' || value == 'lightlyActive'
+      || value == 'moderatelyActive' || value == 'veryActive'
+      || value == 'extremelyActive' || value == 'notSpecified';
+  }
+
+  function validMealPeriod(value) {
+    return value == 'breakfast' || value == 'lunch'
+      || value == 'dinner' || value == 'snacks';
+  }
+
+  function validMealStatus(value) {
+    return value == 'pending' || value == 'needsReview' || value == 'analyzed';
+  }
+
+  function validMealFields(data) {
+    return (!('imageUrl' in data) || data.imageUrl == null || data.imageUrl is string)
+      && (!('imageStoragePath' in data) || data.imageStoragePath == null || data.imageStoragePath is string)
+      && (!('imageSource' in data) || data.imageSource == null || data.imageSource is string)
+      && (!('servingDescription' in data) || data.servingDescription == null || data.servingDescription is string)
+      && validNonNegativeNumber(data, 'servingSize')
+      && (!('servingUnit' in data) || data.servingUnit == null || data.servingUnit is string)
+      && validNonNegativeNumber(data, 'servingGrams')
+      && validNonNegativeNumber(data, 'calories')
+      && validNonNegativeNumber(data, 'protein')
+      && validNonNegativeNumber(data, 'carbohydrates')
+      && validNonNegativeNumber(data, 'fat')
+      && validNonNegativeNumber(data, 'proteinGrams')
+      && validNonNegativeNumber(data, 'carbohydrateGrams')
+      && validNonNegativeNumber(data, 'fatGrams')
+      && (!('detectedFoods' in data) || data.detectedFoods is list)
+      && (!('ingredients' in data) || data.ingredients is list)
+      && (!('foodItems' in data)
+        || (data.foodItems is list && data.foodItems.size() <= 50))
+      && validOptionalString(data, 'aiProvider')
+      && validOptionalString(data, 'aiModel')
+      && validOptionalString(data, 'aiPromptVersion')
+      && validConfidence(data, 'aiConfidence')
+      && validOptionalTimestamp(data, 'aiRecognizedAt')
+      && validOptionalTimestamp(data, 'confirmedAt')
+      && (!('confirmedByUser' in data) || data.confirmedByUser is bool)
+      && validOptionalString(data, 'nutritionSource')
+      && validMealConfirmation(data);
+  }
+
+  function validNonNegativeNumber(data, field) {
+    return !(field in data) || data[field] == null
+      || (data[field] is number && data[field] >= 0);
+  }
+
+  function validOptionalString(data, field) {
+    return !(field in data) || data[field] == null || data[field] is string;
+  }
+
+  function validOptionalTimestamp(data, field) {
+    return !(field in data) || data[field] == null || data[field] is timestamp;
+  }
+
+  function validConfidence(data, field) {
+    return !(field in data) || data[field] == null
+      || (data[field] is number && data[field] >= 0 && data[field] <= 1);
+  }
+
+  function isConfirmedMeal(data) {
+    return ('confirmedAt' in data && data.confirmedAt != null)
+      || ('confirmedByUser' in data && data.confirmedByUser == true);
+  }
+
+  function validMealConfirmation(data) {
+    return !isConfirmedMeal(data)
+      || (('confirmedByUser' in data)
+        && data.confirmedByUser == true
+        && ('confirmedAt' in data)
+        && data.confirmedAt is timestamp
+        && data.analysisStatus == 'analyzed');
+  }
+}

@@ -1,0 +1,116 @@
+# Miscellaneous
+*.class
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*~
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+.cache/
+coverage/
+*.lcov
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+.run/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+**/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+android/.gradle/
+android/.cxx/
+**/local.properties
+android/key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.apk
+*.aab
+*.ipa
+*.dSYM/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+*.secret
+*.token
+*.jwt
+*.sqlite
+*.db
+**/*credentials*.json
+**/*service-account*.json
+**/*adminsdk*.json
+**/serviceAccountKey*.json
+
+# Firebase CLI state and diagnostics (firebase.json and rules are source files)
+.firebaserc
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Platform-generated configuration and local signing material
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/
+ios/Pods/
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+
+# Local Firebase configuration
+/android/app/google-services.json
+/lib/firebase_options.dart
+
+# Build artifacts
+/android/build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+*service-account*.json
