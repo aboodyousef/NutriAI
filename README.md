@@ -9,7 +9,8 @@
 ![Firebase](https://img.shields.io/badge/Firebase-source%20integration-FFCA28?logo=firebase&logoColor=black)
 [![Flutter CI](https://github.com/aboodyousef/NutriAI/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/aboodyousef/NutriAI/actions/workflows/flutter-ci.yml)
 
-[Portfolio](https://github.com/aboodyousef) ·
+[Portfolio website](https://aboodyousef.github.io/) ·
+[GitHub profile](https://github.com/aboodyousef) ·
 [Architecture](docs/ARCHITECTURE.md) ·
 [Setup](docs/FIREBASE_SETUP.md) ·
 [CI](https://github.com/aboodyousef/NutriAI/actions)
