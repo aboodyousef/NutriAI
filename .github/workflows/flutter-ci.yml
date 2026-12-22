@@ -1,0 +1,52 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Analyze, test, and compile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.32.6
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      # The generated file is git-ignored and contains environment-specific
+      # Firebase client options. This type-only stub supports static checks and
+      # compilation without adding credentials or enabling a live service.
+      - name: Create temporary Firebase options stub
+        run: |
+          cat > lib/firebase_options.dart <<'EOF'
+          import 'package:firebase_core/firebase_core.dart';
+
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform =>
+                throw UnsupportedError('Generate local Firebase options to run the app.');
+          }
+          EOF
+
+      - name: Analyze Dart and Flutter source
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test --reporter expanded
+
+      - name: Compile Android Flutter bundle
+        run: flutter build bundle --release --target-platform android-arm64

@@ -1,5 +1,10 @@
 # NutriAI
 
+![Flutter](https://img.shields.io/badge/Flutter-mobile-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.8.1%2B-0175C2?logo=dart&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-source%20integration-FFCA28?logo=firebase&logoColor=black)
+[![Flutter CI](https://github.com/aboodyousef/NutriAI/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/aboodyousef/NutriAI/actions/workflows/flutter-ci.yml)
+
 NutriAI is a Flutter nutrition journal for capturing meals, reviewing food
 recognition, and keeping nutrition estimates and personal preferences together.
 It combines a calm, food-first interface with Firebase-backed accounts and
@@ -8,6 +13,21 @@ owner-scoped meal records.
 Nutrition values are estimates derived from user-confirmed portions and USDA
 FoodData Central reference data. They are not medical advice or laboratory
 measurements.
+
+## Current availability
+
+The repository contains source implementations for meal capture, review,
+nutrition estimation, and Firebase-backed persistence. The live scanner AI
+analysis and AI assistant provider are **not connected or verified in this
+build**. Provider code in the repository should not be treated as evidence of a
+working live service.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Project status](docs/PROJECT_STATUS.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+- [Firebase setup](docs/FIREBASE_SETUP.md)
 
 ## Key features
 
@@ -105,8 +125,8 @@ test/
 1. Clone the repository and install dependencies:
 
    ```bash
-   git clone <repository-url>
-   cd NutriAi
+   git clone https://github.com/aboodyousef/NutriAI.git
+   cd NutriAI
    flutter pub get
    ```
 
@@ -158,19 +178,27 @@ test/
    flutter run
    ```
 
-### Useful checks
+### Quality checks
 
 ```bash
 flutter analyze
 flutter test
-flutter build apk --debug
+flutter build bundle --release --target-platform android-arm64
 ```
+
+The GitHub Actions workflow runs analysis and tests with a temporary,
+compile-only Firebase options stub because environment-specific
+`lib/firebase_options.dart` is intentionally ignored. Its bundle build validates
+Dart compilation and assets; it does **not** validate Android Gradle packaging,
+Firebase configuration, live services, or production deployment. For a local
+Android build, generate Firebase options and provide your own Android client
+configuration as described above.
 
 ## Screenshots
 
-Application screenshots are not currently checked into this repository. Add
-reviewed, current screenshots under `docs/screenshots/` and link them here when
-available.
+No reviewed, current application screenshots are checked into this repository.
+Screenshots should only be added after capturing and reviewing the actual
+application; no mockups are presented as runtime screens.
 
 ## Known limitations
 
