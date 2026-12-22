@@ -1,9 +1,18 @@
 # NutriAI
 
+<p align="center">
+  <img src="assets/social-preview.png" alt="NutriAI brand cover: Flutter nutrition journal with meal capture, review, and nutrition estimates" width="100%">
+</p>
+
 ![Flutter](https://img.shields.io/badge/Flutter-mobile-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.8.1%2B-0175C2?logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-source%20integration-FFCA28?logo=firebase&logoColor=black)
 [![Flutter CI](https://github.com/aboodyousef/NutriAI/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/aboodyousef/NutriAI/actions/workflows/flutter-ci.yml)
+
+[Portfolio](https://github.com/aboodyousef) ·
+[Architecture](docs/ARCHITECTURE.md) ·
+[Setup](docs/FIREBASE_SETUP.md) ·
+[CI](https://github.com/aboodyousef/NutriAI/actions)
 
 NutriAI is a Flutter nutrition journal for capturing meals, reviewing food
 recognition, and keeping nutrition estimates and personal preferences together.
@@ -44,11 +53,11 @@ working live service.
 - Secure device storage for provider keys, with build-time defines as a
   development fallback.
 
-The scanner currently tells users that live AI nutrition analysis is not
-connected in this build, and the AI assistant response provider is also
-unconnected. Although meal-analysis providers and workflow code exist in source,
-do not assume live analysis is available until the scanner is enabled and
-end-to-end behavior is verified.
+## Repository visuals
+
+`assets/social-preview.png` is a brand-only cover built from the existing
+NutriAI launcher artwork; it does not depict an application screen. Select it
+under the repository’s **Settings → Social preview** to use it for link cards.
 
 ## Technology stack
 
@@ -67,8 +76,14 @@ end-to-end behavior is verified.
 The codebase uses feature-first Clean Architecture where it provides a useful
 boundary:
 
-```text
-presentation → domain ← data
+```mermaid
+flowchart LR
+  App[App composition] --> UI[Feature views, bindings, GetX controllers]
+  UI --> Domain[Entities, use cases, repository contracts]
+  Data[Repositories, mappers, caches] -. implements .-> Domain
+  Providers[Provider adapters] -. implements .-> Domain
+  Data --> Core[Firebase, networking, secure storage]
+  Providers --> External[Gemini and USDA APIs]
 ```
 
 - `presentation` contains GetX controllers, bindings, views, and feature UI.
@@ -82,6 +97,10 @@ presentation → domain ← data
 
 Not every feature has all three layers; empty or pass-through layers are
 avoided.
+
+The diagram describes source boundaries, not a claim that live Firebase or AI
+services are connected. The scanner and AI assistant status is documented below
+and in [Project status](docs/PROJECT_STATUS.md).
 
 ## Project structure
 

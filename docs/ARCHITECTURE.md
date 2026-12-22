@@ -30,6 +30,21 @@ Current characteristics:
 - **AI Assistant:** remains an unconnected placeholder.
 - **UI/Firebase separation:** widgets and controllers do not import Firestore directly; persistence goes through core services, mappers, and repositories.
 
+### Source dependency overview
+
+```mermaid
+flowchart LR
+  App[App composition] --> UI[Feature views, bindings, GetX controllers]
+  UI --> Domain[Entities, use cases, repository contracts]
+  Data[Repositories, mappers, caches] -. implements .-> Domain
+  Providers[Recognition and reference-data adapters] -. implements .-> Domain
+  Data --> Core[Firebase services, networking, secure storage]
+  Providers --> External[Gemini and USDA APIs]
+```
+
+This diagram summarizes the source dependency boundaries. It does not imply
+that Firebase deployment or live Gemini/USDA behavior has been verified.
+
 ---
 
 ## 2. Folder Responsibilities
